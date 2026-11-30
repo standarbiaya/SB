@@ -7,7 +7,7 @@
   "d1_databases": [
     {"binding": "DB", "database_name": "portal-standar-biaya-db", "database_id": "65cc22e8-d564-42c6-9e1e-45f7ffeb3bd0"}
   ],
-  "vars": { "GOOGLE_SHEET_ID": "1rH7UWjn4TAPwqd-Oa_DYV6rlaTHOeZTAo_f0_3LpDAE", "ENABLE_SCHEDULED_SYNC": "false" },
+  "vars": { "GOOGLE_SHEET_ID": "1rH7UWjn4TAPwqd-Oa_DYV6rlaTHOeZTAo_f0_3LpDAE", "FAQ_SHEET_ID": "1gYEN2ANiACOCy3SMApVIiF4uuiMRYZsD8ofI3-HQI04", "ENABLE_SCHEDULED_SYNC": "false" },
   "triggers": { "crons": ["0 1 * * *"] },
   "observability": { "enabled": true }
 }

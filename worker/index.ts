@@ -5,6 +5,7 @@ import { authGate } from "./portal-auth";
 type Env = {
   DB: D1Database;
   GOOGLE_SHEET_ID: string;
+  FAQ_SHEET_ID?: string; // spreadsheet terpisah khusus FAQ; tab pertamanya dibaca sebagai FAQ
   GOOGLE_SERVICE_ACCOUNT_EMAIL?: string;
   GOOGLE_PRIVATE_KEY?: string;
   SYNC_ADMIN_TOKEN?: string;
@@ -44,11 +45,11 @@ async function googleToken(env:Env):Promise<string>{
   if(!response.ok)throw new Error(`Google OAuth gagal (${response.status})`);
   const token=await response.json() as {access_token?:string};if(!token.access_token)throw new Error('Google OAuth tidak memberikan token');return token.access_token;
 }
-async function readSheet(env:Env,token:string,name:string){
+async function readSheet(env:Env,token:string,name:string,sheetId=env.GOOGLE_SHEET_ID,range=name+'!A1:U2000'){
   // Template limit of 1,999 data rows; increase with batching for larger production datasets.
-  const url=`https://sheets.googleapis.com/v4/spreadsheets/${encodeURIComponent(env.GOOGLE_SHEET_ID)}/values/${encodeURIComponent(name+'!A1:U2000')}?valueRenderOption=UNFORMATTED_VALUE`;
+  const url=`https://sheets.googleapis.com/v4/spreadsheets/${encodeURIComponent(sheetId)}/values/${encodeURIComponent(range)}?valueRenderOption=UNFORMATTED_VALUE`;
   const response=await fetch(url,{headers:{authorization:`Bearer ${token}`}});
-  if(!response.ok)throw new Error(`Tidak bisa membaca tab ${name} (${response.status})`);
+  if(!response.ok)throw new Error(sheetId===env.GOOGLE_SHEET_ID?`Tidak bisa membaca tab ${name} (${response.status})`:`Tidak bisa membaca spreadsheet ${name} (${response.status}); pastikan dibagikan ke service account`);
   const data=await response.json() as {values?:(string|number|boolean)[][]};const rows=data.values||[];
   if(!rows.length)throw new Error(`Tab ${name} kosong atau tidak memiliki header`);
   const header=rows[0].map(x=>String(x).trim().toLowerCase());
@@ -84,7 +85,7 @@ async function verifyDriveFiles(token:string,docs:Row[]){
 async function sync(env:Env){
   if(!env.GOOGLE_SHEET_ID)throw new Error('GOOGLE_SHEET_ID belum dikonfigurasi');
   const token=await googleToken(env);const data:Record<string,Row[]>={};
-  for(const name of Object.keys(REQUIRED))data[name]=await readSheet(env,token,name);
+  for(const name of Object.keys(REQUIRED))data[name]=name==='FAQ'&&env.FAQ_SHEET_ID?await readSheet(env,token,name,env.FAQ_SHEET_ID,'A1:U2000'):await readSheet(env,token,name);
   validate(data);await verifyDriveFiles(token,data.DOKUMEN);
   const version=crypto.randomUUID(),now=new Date().toISOString();
   const statements:D1PreparedStatement[]=[];
