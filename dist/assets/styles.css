@@ -502,3 +502,70 @@ nav{display:flex;gap:2px;align-items:center;justify-content:center}
 @media(max-width:700px){.map-block{padding:20px 16px;border-radius:18px}.map-flow{grid-template-columns:1fr;gap:14px}.map-root{justify-self:center}.map-branches{grid-template-columns:1fr;padding-left:0;border-left:0}.klaster::before{display:none}.klaster ul{grid-template-columns:1fr}.kro-grid{grid-template-columns:1fr}.kl-bar{grid-template-columns:minmax(0,1fr) 44px}.kl-bar>div{grid-column:1/-1;grid-row:2}}
 .map-block.map-sbk{--c:var(--sbk);--cb:var(--sbk-bg);--cd:var(--sbk-d)}
 .map-block.map-ssb{--c:var(--ssb);--cb:var(--ssb-bg);--cd:var(--ssb-d)}
+
+/* ---------- Kalkulator biaya ---------- */
+.calc-tabs{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:18px}
+.calc-tab{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--line);background:#fff;color:#4a6382;font-weight:750;font-size:14px;padding:10px 16px;border-radius:12px;box-shadow:var(--shadow-sm)}
+.calc-tab svg{color:var(--blue)}
+.calc-tab.active{background:linear-gradient(135deg,var(--blue),var(--sky));border-color:transparent;color:#fff}
+.calc-tab.active svg{color:#fff}
+.calc-wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:22px;align-items:start;margin-bottom:70px}
+.calc-form{background:#fff;border:1px solid var(--line);border-radius:20px;padding:22px;box-shadow:var(--shadow-sm);display:grid;gap:14px}
+.calc-field{display:grid;gap:6px;min-width:0}
+.calc-field>span{font-size:12.5px;font-weight:750;color:var(--navy)}
+.calc-field small{font-size:11.5px;color:var(--muted)}
+.calc-field select,.calc-field input{width:100%;min-width:0;border:1px solid var(--line);border-radius:11px;padding:10px 12px;background:#fff;color:var(--ink);font-size:14px}
+.calc-field select:focus,.calc-field input:focus{outline:0;border-color:#93b8f5;box-shadow:0 0 0 4px #1d5fd11a}
+.calc-grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.calc-grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.calc-check{display:inline-flex;align-items:center;gap:8px;font-size:13.5px;font-weight:650;color:var(--navy)}
+.calc-check input{width:17px;height:17px;accent-color:var(--blue)}
+.calc-checks{display:flex;flex-wrap:wrap;gap:10px 18px}
+.calc-sub{display:grid;gap:12px;padding:14px;border-radius:14px;background:var(--pale);border:1px dashed var(--line)}
+.calc-sub.is-hidden{display:none}
+.calc-h{margin:6px 0 -4px;font-size:14px;color:var(--navy);padding-top:10px;border-top:1px dashed var(--line)}
+.calc-form .ghost-button{justify-self:start;cursor:pointer}
+.calc-result{position:sticky;top:96px;background:#fff;border:1px solid var(--line);border-radius:20px;padding:20px;box-shadow:var(--shadow)}
+.calc-total{border-radius:16px;padding:18px 20px;background:linear-gradient(135deg,var(--navy),var(--blue));color:#fff;margin-bottom:14px}
+.calc-total small{display:block;font-size:12px;opacity:.85;font-weight:650}
+.calc-total strong{display:block;font-size:clamp(26px,3.4vw,36px);letter-spacing:-.02em;line-height:1.2;font-variant-numeric:tabular-nums}
+.calc-total span{font-size:12px;opacity:.85}
+.calc-total.ok{background:linear-gradient(135deg,#047857,var(--ssb))}
+.calc-total.over{background:linear-gradient(135deg,#9f1239,var(--rose))}
+.calc-lines{display:grid}
+.calc-line{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:start;padding:11px 0;border-bottom:1px dashed var(--line)}
+.calc-line:last-child{border-bottom:0}
+.calc-line b{display:block;font-size:13.5px;color:var(--navy)}
+.calc-line small{display:block;font-size:12px;color:var(--muted);margin:2px 0 4px;font-variant-numeric:tabular-nums}
+.calc-line a{font-size:11.5px;font-weight:700;text-decoration:none}
+.calc-line>strong{font-size:14px;color:var(--navy);font-variant-numeric:tabular-nums;white-space:nowrap}
+.calc-line em{font-style:normal;font-size:10.5px;font-weight:800;border-radius:6px;padding:2px 6px;margin-right:4px}
+.sifat-bt{background:var(--sbm-bg);color:var(--sbm-d)}
+.sifat-dd{background:var(--gold-bg);color:#a15c00}
+.calc-note{display:flex;gap:8px;align-items:flex-start;font-size:12.5px;color:#6b4a0f;background:var(--gold-bg);border-radius:10px;padding:9px 12px;margin:10px 0 0}
+.calc-note svg{flex-shrink:0;margin-top:2px}
+.calc-disclaimer{font-size:11.5px;color:var(--muted);margin:14px 0 0;line-height:1.55}
+.ssb-gauge{position:relative;height:14px;border-radius:10px;background:var(--pale);border:1px solid var(--line);margin:4px 0 10px}
+.ssb-gauge div{height:100%;border-radius:10px}
+.ssb-gauge div.ok{background:linear-gradient(90deg,#34d399,var(--ssb))}
+.ssb-gauge div.over{background:linear-gradient(90deg,#fb7185,var(--rose))}
+.ssb-gauge i{position:absolute;top:-4px;bottom:-4px;width:3px;border-radius:2px;background:var(--navy)}
+.ssb-status{display:flex;gap:8px;align-items:flex-start;font-size:13px;font-weight:650;margin:0 0 8px}
+.ssb-status.ok{color:#047857}.ssb-status.over{color:#be123c}
+.ssb-status svg{flex-shrink:0}
+@media(max-width:900px){.calc-wrap{grid-template-columns:1fr}.calc-result{position:static}}
+@media(max-width:480px){.calc-grid2,.calc-grid3{grid-template-columns:1fr}.calc-tab{flex:1;justify-content:center;padding:10px}}
+
+/* ---------- Menu tarik-turun Referensi ---------- */
+.nav-group{position:relative}
+.nav-drop .caret{opacity:.7;transition:transform .15s}
+.nav-group.open .caret{transform:rotate(180deg)}
+.nav-menu{display:none;position:absolute;top:calc(100% + 8px);right:0;min-width:190px;background:#fff;border:1px solid var(--line);border-radius:14px;padding:6px;box-shadow:var(--shadow);z-index:20;flex-direction:column;gap:2px}
+.nav-group.open .nav-menu{display:flex}
+.nav-menu .nav-link{width:100%;justify-content:flex-start;padding:10px 12px}
+.nav-menu .nav-link svg{display:inline!important}
+@media(max-width:860px){
+  .nav-group{width:100%}
+  .nav-drop{display:none}
+  .nav-menu{display:flex;position:static;box-shadow:none;border:0;padding:0;min-width:0;border-top:1px dashed var(--line);margin-top:6px;padding-top:6px}
+}
