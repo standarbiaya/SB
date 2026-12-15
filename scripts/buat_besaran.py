@@ -3,7 +3,9 @@
 Dipakai oleh Kalkulator Biaya, Peta Provinsi, dan tabel besaran terverifikasi. Setiap tabel
 diperiksa ketat (38 provinsi, jumlah kolom angka) lalu dicek silang dengan baris hasil ekstraksi
 terpisah di public/data/kandidat-indeks.json; status "cocok" berarti kedua pembacaan memberi angka
-yang sama untuk halaman yang sama. Ini pemeriksaan otomatis, bukan pengesahan resmi.
+yang sama untuk halaman yang sama. Tabel luar negeri (US$) tidak ada di kandidat-indeks, sehingga dicek
+dengan pembacaan kedua berbasis nomor baris (lihat luar_negeri()). Ini pemeriksaan otomatis, bukan
+pengesahan resmi.
 
 Jalankan:  python3 scripts/buat_besaran.py
 """
@@ -107,6 +109,33 @@ def tiket(pages):
             'kolom': ['Bisnis', 'Ekonomi'], 'baris': rows}
 
 
+def luar_negeri(pages, first, last, prefix, satuan, angka, ncol, judul, nomor, kolom, minimal):
+    """Tabel luar negeri (US$) berkelompok kawasan: `prefix.K KAWASAN` lalu `prefix.K.N Nama [satuan] a b c ...`."""
+    text = ' '.join(pages[p] for p in range(first, last + 1))
+    kawasan = {m.group(1): m.group(2).strip().title() for m in
+               re.finditer(rf'(?<![\d.]){prefix}\.(\d{{1,2}}) ([A-Z][A-Z ]+?) (?={prefix}\.\1\.1 )', text)}
+    sat = f' {satuan}' if satuan else ''
+    rows = []
+    for m in re.finditer(rf'(?<![\d.]){prefix}\.(\d{{1,2}})\.(\d{{1,2}}) ([A-Z][A-Za-z .()\'\-]+?){sat} ((?:{angka} ){{{ncol - 1}}}{angka})(?= |$)', text):
+        if m.group(1) not in kawasan:
+            raise ValueError(f'{judul}: kawasan {m.group(1)} tidak terbaca')
+        nilai = [int(v.replace(',', '')) for v in m.group(4).split()]
+        rows.append({'uraian': m.group(3).strip(), 'kawasan': kawasan[m.group(1)], 'nilai': nilai,
+                     'halaman': page_of(pages, first, last, f'{prefix}.{m.group(1)}.{m.group(2)} ')})
+    if len(rows) < minimal:
+        raise ValueError(f'{judul}: hanya {len(rows)} baris terbaca')
+    kode = re.findall(rf'(?<![\d.]){prefix}\.\d{{1,2}}\.\d{{1,2}}(?= )', text)
+    if len(kode) != len(rows):
+        raise ValueError(f'{judul}: {len(kode)} nomor baris di teks, {len(rows)} terbaca')
+    # Pembacaan kedua (kandidat-indeks tidak memuat tabel US$): potong teks per nomor baris,
+    # ambil angka terakhir tiap potongan, lalu bandingkan dengan pembacaan utama.
+    parts = re.split(rf'(?<![\d.])({prefix}\.\d{{1,2}}\.\d{{1,2}}) ', text)
+    for row, seg in zip(rows, parts[2::2]):
+        seg = re.split(r' - \d+ - | \d+\.\d+ [A-Z]{3}', seg)[0]
+        row['cocok'] = [int(n.replace(',', '')) for n in re.findall(r'\d[\d,]*', seg)[-ncol:]] == row['nilai']
+    return {'judul': judul, 'nomor': nomor, 'kolom': kolom, 'mata_uang': 'USD', 'baris': rows}
+
+
 def cek_silang(tabel, kandidat):
     """Tandai tiap baris 'cocok' bila semua angkanya juga muncul di kandidat-indeks pada halaman yang sama."""
     by_page = {}
@@ -115,6 +144,11 @@ def cek_silang(tabel, kandidat):
             by_page.setdefault(r['halaman_pdf'], set()).add(int(r['besaran_rupiah']))
     total = cocok = 0
     for t in tabel.values():
+        if t.get('mata_uang') == 'USD':  # sudah dicek dengan pembacaan kedua di luar_negeri()
+            total += len(t['baris'])
+            cocok += sum(1 for b in t['baris'] if b['cocok'])
+            t['cocok'] = sum(1 for b in t['baris'] if b['cocok'])
+            continue
         for b in t['baris']:
             if b['nilai'] is None:
                 b['cocok'] = None
@@ -151,6 +185,11 @@ def main():
                                             'Paket Rapat Luar Kantor: Eselon III ke bawah', 'Lampiran I angka 29.1.3'),
         'konsumsi_rapat': per_provinsi(pages, 48, 48, '36.2', 'Orang/Kali', 2, ['Makan', 'Kudapan'],
                                        'Konsumsi Rapat Biasa', 'Lampiran I angka 36.2'),
+        'uang_harian_ln': luar_negeri(pages, 25, 27, '26', 'OH', r'\d+', 4, 'Uang Harian Perjalanan Dinas Luar Negeri',
+                                      'Lampiran I angka 26', ['Golongan A', 'Golongan B', 'Golongan C', 'Golongan D'], 90),
+        'tiket_ln': luar_negeri(pages, 89, 92, '7', '', r'\d{1,3}(?:,\d{3})?', 3,
+                                'Tiket Pesawat Perjalanan Dinas Luar Negeri Pergi Pulang (PP) dari Jakarta',
+                                'Lampiran II angka 7', ['Eksekutif', 'Bisnis', 'Ekonomi'], 80),
         'honorarium': labeled(pages, 6, [('9.1.1', 'Narasumber Menteri/Pejabat Negara/Wakil Menteri', 'OJ'),
                                          ('9.1.2', 'Narasumber Eselon I', 'OJ'), ('9.1.3', 'Narasumber Eselon II', 'OJ'),
                                          ('9.1.4', 'Narasumber Eselon III ke bawah', 'OJ'), ('9.2', 'Moderator', 'Orang/Kali'),
